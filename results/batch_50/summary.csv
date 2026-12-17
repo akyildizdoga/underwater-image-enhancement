@@ -1,0 +1,6 @@
+Method,Mean PSNR (dB),Std PSNR,Mean SSIM,Std SSIM,Best PSNR count,Best SSIM count
+Original,15.63,3.43,0.7255,0.1398,3,6
+Gray-World,15.12,2.7,0.7165,0.1383,6,4
+CLAHE,16.82,3.09,0.8064,0.1063,20,19
+Gamma,14.48,3.54,0.7017,0.1322,9,4
+Combined,16.52,2.79,0.7981,0.1222,12,17
