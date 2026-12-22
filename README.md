@@ -6,7 +6,7 @@ This project aims to improve the visual quality of underwater images using class
 
 Underwater images often suffer from blue or green color casts, low contrast, and reduced visibility due to light absorption and scattering in water.
 
-The project compares four image enhancement approaches without using artificial intelligence or deep learning.
+The project compares four image enhancement approaches without using artificial intelligence or deep learning. The methods are evaluated on the 890 UIEB images that have reference images, and the cases where a method fails are analyzed in detail.
 
 **Course:** CENG376(1) - Image Processing  
 **Project Type:** Image Enhancement and Evaluation
@@ -23,7 +23,7 @@ The project compares four image enhancement approaches without using artificial 
 
 The project uses the Underwater Image Enhancement Benchmark (UIEB) dataset.
 
-The dataset provides original underwater images and corresponding enhanced reference images.
+UIEB contains 950 real underwater images. This project uses the 890 images that have corresponding enhanced reference images (`raw-890` and `reference-890`). The remaining 60 challenging images have no reference images and are not used.
 
 Dataset source: https://li-chongyi.github.io/proj_benchmark.html
 
@@ -37,17 +37,17 @@ Estimates the average intensity of each color channel and rescales the channels 
 
 ### 2. CLAHE
 
-Applies Contrast Limited Adaptive Histogram Equalization to the lightness channel in LAB color space to improve local contrast.
+Applies Contrast Limited Adaptive Histogram Equalization to the lightness channel in LAB color space to improve local contrast (`clipLimit = 2.0`, `tileGridSize = (8, 8)`).
 
 ### 3. Gamma Correction
 
-Uses a power-law intensity transformation to adjust image brightness.
-
-The initial experiment uses gamma = 0.6.
+Uses a power-law intensity transformation to adjust image brightness (gamma = 0.6).
 
 ### 4. Combined Enhancement
 
 Applies Gray-World White Balance followed by CLAHE to improve both color balance and local contrast.
+
+The same parameters are used in all experiments.
 
 ## Technologies
 
@@ -56,6 +56,7 @@ Applies Gray-World White Balance followed by CLAHE to improve both color balance
 - NumPy
 - Matplotlib
 - scikit-image
+- SciPy
 
 ## Project Files
 
@@ -63,17 +64,21 @@ Applies Gray-World White Balance followed by CLAHE to improve both color balance
 |------|-------------|
 | `test_setup.py` | Checks the Python environment and installed libraries. |
 | `test_images.py` | Loads and displays original and reference images. |
-| `gray_world.py` | Implements Gray-World White Balance. |
-| `clahe.py` | Implements CLAHE contrast enhancement. |
-| `gamma.py` | Implements Gamma Correction. |
-| `combined.py` | Implements White Balance followed by CLAHE. |
-| `evaluate.py` | Compares the methods using PSNR, SSIM, and visual outputs. |
+| `gray_world.py` | Implements Gray-World White Balance (single image). |
+| `clahe.py` | Implements CLAHE contrast enhancement (single image). |
+| `gamma.py` | Implements Gamma Correction (single image). |
+| `combined.py` | Implements White Balance followed by CLAHE (single image). |
+| `evaluate.py` | Compares the methods on a single image using PSNR, SSIM, and visual outputs. |
+| `batch_evaluate.py` | Applies all methods to many images and computes PSNR and SSIM for each one. |
+| `plot_results.py` | Creates the mean metric, box plot, and best-method count figures. |
+| `inspect_worst_cases.py` | Finds and visualizes the images where Combined scores much lower than CLAHE. |
+| `analyze_histograms.py` | Creates RGB histograms and analyzes the Gray-World red gain against the SSIM drop. |
 
-## Initial Experimental Results
+## Experiments
+
+### 1. Single-Image Experiment
 
 The first experiment was conducted using the UIEB image `8_img_.png`.
-
-The enhanced outputs were compared with the corresponding UIEB reference image.
 
 | Method | PSNR (dB) | SSIM |
 |--------|-----------|------|
@@ -83,15 +88,111 @@ The enhanced outputs were compared with the corresponding UIEB reference image.
 | Gamma Correction | **15.28** | 0.8271 |
 | Combined Enhancement | 13.93 | **0.8445** |
 
-### Initial Observations
+On this image, Gamma Correction achieved the highest PSNR and Combined Enhancement the highest SSIM. The batch experiments below show that this single-image result does not generalize to the full dataset.
 
-- Gamma Correction achieved the highest PSNR in this experiment.
-- Combined Enhancement achieved the highest SSIM.
-- CLAHE improved local contrast but did not fully correct the green color cast.
-- Gray-World White Balance reduced the original color imbalance but introduced noticeable reddish tones in this image.
-- The results demonstrate that different enhancement methods can perform differently depending on the evaluation criterion.
+### 2. Pilot Test (50 Images)
 
-These results are preliminary and are based on a single image. Further experiments are required before drawing general conclusions.
+Before the full experiment, all methods were tested on the first 50 images (in file name order, not a random sample).
+
+| Method | Mean PSNR (dB) | Mean SSIM | Best PSNR count | Best SSIM count |
+|--------|----------------|-----------|-----------------|-----------------|
+| Original | 15.63 | 0.7255 | 3 | 6 |
+| Gray-World | 15.12 | 0.7165 | 6 | 4 |
+| CLAHE | **16.82** | **0.8064** | **20** | **19** |
+| Gamma Correction | 14.48 | 0.7017 | 9 | 4 |
+| Combined Enhancement | 16.52 | 0.7981 | 12 | 17 |
+
+### 3. Full Experiment (890 Images)
+
+All four methods were applied to the 890 UIEB images with reference images and compared with the corresponding reference images. No image needed resizing; every original image has the same size as its reference.
+
+| Method | Mean PSNR (dB) | Mean SSIM | Best PSNR count | Best SSIM count |
+|--------|----------------|-----------|-----------------|-----------------|
+| Original | 17.36 | 0.7676 | 149 | 149 |
+| Gray-World | 16.95 | 0.7685 | 150 | 107 |
+| CLAHE | **17.65** | **0.8195** | 243 | 262 |
+| Gamma Correction | 14.32 | 0.7166 | 70 | 50 |
+| Combined Enhancement | 17.64 | 0.8181 | **278** | **322** |
+
+Share of images where each method scores higher than the unprocessed original image:
+
+| Method | PSNR better | SSIM better |
+|--------|-------------|-------------|
+| Gray-World | 52.6% | 53.9% |
+| CLAHE | **63.5%** | **67.9%** |
+| Gamma Correction | 19.0% | 23.5% |
+| Combined Enhancement | 59.9% | 64.8% |
+
+![Mean PSNR and SSIM](results/figures/mean_metrics.png)
+
+![PSNR and SSIM distributions](results/figures/boxplots.png)
+
+![Best method counts](results/figures/best_counts.png)
+
+### Observations
+
+- CLAHE and Combined Enhancement are the two best methods. Their mean scores are almost identical (17.65 vs. 17.64 dB PSNR, 0.8195 vs. 0.8181 SSIM). The difference is too small to call either method clearly superior; no statistical significance test was performed for this comparison.
+- Combined Enhancement is the best method on the largest number of images, while CLAHE has the highest means and improves on the original image more often.
+- The SSIM box plot shows many low outliers for Combined Enhancement, which suggests that it fails strongly on a subset of images. This is analyzed in the next section.
+- Gamma Correction scores lower than the unprocessed images on average and improves on the original in fewer than a quarter of the images.
+- Gray-World White Balance alone changes the mean scores only slightly.
+- The unprocessed original images reach the highest PSNR values in some cases (up to about 48 dB), which indicates that some reference images are very close to their originals. None of the tested methods reaches such high PSNR values; this may explain part of the 149 images where the original scores best, but this was not analyzed further.
+
+## Failure Case Analysis: Combined vs. CLAHE
+
+Combined Enhancement is Gray-World followed by CLAHE. The only difference between Combined and CLAHE is therefore the Gray-World step, so the images where Combined scores much lower than CLAHE show what the Gray-World step does wrong.
+
+### Worst Cases
+
+The six images with the largest SSIM drop (CLAHE SSIM − Combined SSIM):
+
+| Image | CLAHE SSIM | Combined SSIM | SSIM drop |
+|-------|------------|---------------|-----------|
+| `139_img_.png` | 0.6730 | 0.2477 | 0.425 |
+| `544_img_.png` | 0.7070 | 0.3820 | 0.325 |
+| `545_img_.png` | 0.7077 | 0.3906 | 0.317 |
+| `861_img_.png` | 0.7032 | 0.4069 | 0.296 |
+| `563_img_.png` | 0.7052 | 0.4187 | 0.287 |
+| `392_img_.png` | 0.7762 | 0.4899 | 0.286 |
+
+![Worst case example](results/worst_cases/139_img_.png)
+
+In these images, the Gray-World step is followed by strong red speckle artifacts, which appear more visible after CLAHE.
+
+### RGB Histogram Analysis
+
+| Image | Type | Gray-World red gain | Red = 0 in original | Red = 255 after Gray-World |
+|-------|------|---------------------|---------------------|----------------------------|
+| `139_img_.png` | worst | ×67.9 | 35.9% | 12.4% |
+| `544_img_.png` | worst | ×91.5 | 54.7% | 12.4% |
+| `545_img_.png` | worst | ×87.6 | 54.7% | 13.2% |
+| `861_img_.png` | worst | ×29.3 | 21.2% | 6.3% |
+| `563_img_.png` | worst | ×51.2 | 50.9% | 8.0% |
+| `392_img_.png` | worst | ×14.4 | 14.6% | 2.2% |
+| `909_img_.png` | control (Combined beats CLAHE the most) | ×2.2 | 0.0% | 0.0% |
+
+![RGB histograms of the worst case](results/histograms/139_img__hist.png)
+
+In the worst cases, the red channel of the original image is almost empty: most red values are between 0 and 20, and a large share is exactly 0. Gray-World multiplies the red channel by a very large gain to match the other channels. Because only a few distinct red values exist, the result contains only a few widely spaced red levels (the comb-like histogram), and part of the channel saturates at 255. These observations suggest that quantization and saturation of the red channel contribute to the red artifacts. In the control image, the red gain is low and neither effect occurs. The reference images contain red information across the whole intensity range, which an almost empty red channel cannot provide.
+
+### Red Gain vs. SSIM Drop (All 890 Images)
+
+| Gray-World red gain | Images | Mean SSIM drop (CLAHE − Combined) |
+|---------------------|--------|-----------------------------------|
+| below ×1.5 | 454 | −0.0068 |
+| ×1.5 – ×3 | 247 | −0.0246 |
+| ×3 – ×10 | 123 | 0.0034 |
+| above ×10 | 66 | **0.1507** |
+
+Spearman rank correlation between red gain and SSIM drop: ρ = 0.127, p = 1.53 × 10⁻⁴.
+
+![Red gain vs. SSIM drop](results/histograms/red_gain_vs_ssim_drop.png)
+
+The relationship is weak but statistically significant. The largest SSIM drops occur in the highest red gain group (above ×10, 66 images, 7.4% of the dataset), where Combined loses 0.15 SSIM on average compared with CLAHE. For images with a low red gain (below ×3, 701 images), Combined scores slightly higher than CLAHE on average. The group limits (×1.5, ×3, ×10) were chosen for this analysis and are not exact thresholds. The grouped results suggest that the effect is concentrated at high gains rather than spread evenly over the whole range, which may be one reason for the low correlation coefficient.
+
+### Conclusion of the Analysis
+
+The experiments indicate that the strongest failures of Combined Enhancement occur on images whose red channel is almost empty. In these images, Gray-World applies a very large gain, the red channel is quantized into a few levels and partly saturated, and strong red artifacts appear, which are more visible after CLAHE. On images with a low red gain, Combined scores slightly higher than CLAHE on average. These findings support the proposed mechanism but are based on correlation and visual inspection, not on a controlled causal experiment.
 
 ## Evaluation Metrics
 
@@ -99,14 +200,27 @@ These results are preliminary and are based on a single image. Further experimen
 
 **SSIM (Structural Similarity Index):** Measures structural similarity between an enhanced image and its reference.
 
-Since UIEB reference images are enhanced benchmark targets rather than physical ground truth, numerical scores alone do not establish perceptual image quality.
+Since UIEB reference images are enhanced benchmark targets rather than physical ground truth, numerical scores show similarity to these targets. They do not by themselves establish perceptual image quality.
+
+## Limitations
+
+- PSNR and SSIM measure similarity to the UIEB reference images, not perceptual quality.
+- When two methods have exactly the same score on an image, the "best method" count is given to the method listed first.
+- The pilot test used the first 50 images in file name order, not a random sample.
+- No statistical significance test was performed for the comparison between CLAHE and Combined Enhancement.
+- The failure case mechanism is supported by histograms, visual inspection, and a correlation analysis, but it was not tested with a controlled experiment.
+
+## Future Work
+
+- Limit the Gray-World gain, or apply Gray-World only when the red gain is below a threshold, and evaluate whether this reduces the failure cases. This would also serve as a controlled test of the proposed failure mechanism.
+- Test the significance of the difference between CLAHE and Combined Enhancement with a paired statistical test.
 
 ## How to Run
 
 Install the required Python packages:
 
 ```bash
-pip install opencv-python numpy matplotlib scikit-image
+pip install opencv-python numpy matplotlib scikit-image scipy
 ```
 
 Download the UIEB dataset and organize the files as follows:
@@ -117,22 +231,32 @@ data/
     reference-890/
 ```
 
-Run the individual enhancement methods:
+Run the single-image scripts (they use the example image `8_img_.png`):
 
 ```bash
 python gray_world.py
 python clahe.py
 python gamma.py
 python combined.py
-```
-
-Run the evaluation:
-
-```bash
 python evaluate.py
 ```
 
-The scripts currently use the example image `8_img_.png`. Both the original and matching reference must be present in their respective dataset folders.
+Run the batch evaluation:
+
+```bash
+python batch_evaluate.py            # pilot test on the first 50 images -> results/batch_50/
+python batch_evaluate.py --limit 0  # all 890 images -> results/batch_all/
+```
+
+`batch_evaluate.py` saves the results of a run with `--limit N` in `results/batch_N/` and the full run in `results/batch_all/`. The pilot results in this repository were created with an earlier version of the script that used `results/batch/`; the folder was renamed to `results/batch_50/` without changing its contents.
+
+Create the figures and run the analyses (they use the results in `results/batch_all/`):
+
+```bash
+python plot_results.py          # -> results/figures/
+python inspect_worst_cases.py   # -> results/worst_cases/
+python analyze_histograms.py    # -> results/histograms/
+```
 
 ## Current Project Status
 
@@ -143,9 +267,11 @@ The scripts currently use the example image `8_img_.png`. Both the original and 
 - [x] Gamma Correction implemented
 - [x] Combined enhancement implemented
 - [x] Initial PSNR and SSIM evaluation completed
-- [ ] Evaluation on additional underwater images
-- [ ] RGB histogram analysis
-- [ ] Final comparative analysis and conclusions
+- [x] Evaluation on the 890 UIEB images with reference images
+- [x] Result figures
+- [x] Failure case analysis
+- [x] RGB histogram analysis
+- [ ] Final report and presentation
 
 ## References
 
