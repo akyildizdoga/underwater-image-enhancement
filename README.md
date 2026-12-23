@@ -18,6 +18,7 @@ The project compares four image enhancement approaches without using artificial 
 |---|---|
 | 📄 **Project report** | [docs/REPORT.pdf](docs/REPORT.pdf) · [read on GitHub](docs/REPORT.md) |
 | 📊 **Presentation (5 slides)** | [docs/PRESENTATION.pdf](docs/PRESENTATION.pdf) |
+| 🗒️ **Project proposal poster** | [docs/PROJECT_PROPOSAL_POSTER.pdf](docs/PROJECT_PROPOSAL_POSTER.pdf) |
 | 🖥️ **User interface** | `streamlit run app.py` (see [User Interface](#user-interface)) |
 | 📈 **Results** | [results/batch_all/summary.csv](results/batch_all/summary.csv) · [figures](results/figures/) |
 

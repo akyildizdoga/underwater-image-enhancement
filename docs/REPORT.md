@@ -2,7 +2,7 @@
 title: "Underwater Image Enhancement Using Classical Image Processing Techniques"
 subtitle: "CENG376 Image Processing - Final Project Report"
 author: "Doğa Akyıldız (220212398) - Istanbul Okan University, Computer Engineering"
-date: "Instructor: Prof. Sina Alp - December 2026"
+date: "Instructor: Asst. Prof. Dr. Sina Alp - December 2026"
 ---
 
 # Abstract
@@ -286,6 +286,8 @@ This project compared four classical methods for underwater image enhancement on
 \newpage
 
 # Appendix: Project Files
+
+All source code, results, this report and the presentation are available in the GitHub repository: <https://github.com/akyildizdoga/underwater-image-enhancement>
 
 | File | Description |
 |---|---|
