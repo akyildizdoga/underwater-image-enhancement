@@ -1,3 +1,19 @@
+"""
+evaluate.py - Compares all methods on a single image (8_img_.png).
+
+Loads the outputs saved by gray_world.py, clahe.py, gamma.py
+and combined.py. Compares each enhanced image and the original
+image with the UIEB reference image using:
+
+PSNR - Pixel-level similarity (higher = more similar to the reference).
+SSIM - Structural similarity (higher = more similar, maximum 1).
+
+Run the four enhancement scripts before running this script.
+
+Output: a results table in the terminal and
+results/evaluation/comparison.png.
+"""
+
 from pathlib import Path
 import cv2
 import numpy as np

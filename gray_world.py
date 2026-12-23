@@ -1,3 +1,14 @@
+"""
+gray_world.py - Gray-World White Balance on a single image (8_img_.png).
+
+Gray-World assumes that the average color of a scene is gray. It computes
+the mean of each color channel and scales the channels toward a common mean.
+This aims to reduce the blue-green color cast of underwater images.
+
+Output: results/gray_world/8_img_.png and a comparison window
+(original | Gray-World | UIEB reference).
+"""
+
 from pathlib import Path
 import cv2
 import numpy as np

@@ -1,3 +1,8 @@
+"""
+test_setup.py - Checks that Python and the required libraries
+(OpenCV, NumPy, Matplotlib, scikit-image) are installed correctly.
+"""
+
 import cv2
 import numpy as np
 import matplotlib

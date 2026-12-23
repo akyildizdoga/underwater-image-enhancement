@@ -1,3 +1,9 @@
+"""
+test_images.py - Checks that the UIEB dataset is in the right place
+by loading and displaying one original image and its reference image
+from data/raw-890/ and data/reference-890/.
+"""
+
 from pathlib import Path
 import cv2
 import matplotlib.pyplot as plt

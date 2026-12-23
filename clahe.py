@@ -1,3 +1,15 @@
+"""
+clahe.py - CLAHE contrast enhancement on a single image (8_img_.png).
+
+CLAHE (Contrast Limited Adaptive Histogram Equalization) improves
+local contrast using an 8x8 tile grid. The clip limit (2.0) helps
+limit excessive contrast and noise amplification. CLAHE is applied
+only to the lightness (L) channel in LAB color space to preserve
+chromatic information as much as possible.
+
+Output: results/clahe/8_img_.png and a comparison window.
+"""
+
 from pathlib import Path
 import cv2
 import matplotlib.pyplot as plt

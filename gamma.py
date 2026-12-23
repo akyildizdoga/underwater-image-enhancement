@@ -1,3 +1,16 @@
+"""
+gamma.py - Gamma Correction on a single image (8_img_.png).
+
+Each pixel value is transformed using:
+output = 255 * (input / 255) ** gamma.
+
+A gamma value below 1 (here 0.6) brightens the image,
+especially darker tones. A lookup table (LUT) with
+256 entries is used for efficient processing.
+
+Output: results/gamma/8_img_.png and a comparison window.
+"""
+
 from pathlib import Path
 import cv2
 import numpy as np

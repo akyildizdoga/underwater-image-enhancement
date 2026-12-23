@@ -1,3 +1,13 @@
+"""
+combined.py - Combined enhancement on a single image (8_img_.png).
+
+Step 1: Gray-World White Balance for color correction.
+Step 2: CLAHE on the LAB lightness channel for contrast
+        enhancement (clip limit 2.0, 8x8 tile grid).
+
+Output: results/combined/8_img_.png and a comparison window.
+"""
+
 from pathlib import Path
 import cv2
 import numpy as np
