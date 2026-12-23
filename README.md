@@ -8,8 +8,18 @@ Underwater images often suffer from blue or green color casts, low contrast, and
 
 The project compares four image enhancement approaches without using artificial intelligence or deep learning. The methods are evaluated on the 890 UIEB images that have reference images, and the cases where a method fails are analyzed in detail.
 
-**Course:** CENG376(1) - Image Processing  
+**Course:** CENG376 - Image Processing  
+**Student:** Doğa Akyıldız (220212398)  
 **Project Type:** Image Enhancement and Evaluation
+
+## Quick Links
+
+| | |
+|---|---|
+| 📄 **Project report** | [docs/REPORT.pdf](docs/REPORT.pdf) · [read on GitHub](docs/REPORT.md) |
+| 📊 **Presentation (5 slides)** | [docs/PRESENTATION.pdf](docs/PRESENTATION.pdf) |
+| 🖥️ **User interface** | `streamlit run app.py` (see [User Interface](#user-interface)) |
+| 📈 **Results** | [results/batch_all/summary.csv](results/batch_all/summary.csv) · [figures](results/figures/) |
 
 ## Objectives
 
@@ -57,11 +67,14 @@ The same parameters are used in all experiments.
 - Matplotlib
 - scikit-image
 - SciPy
+- Streamlit (user interface)
 
 ## Project Files
 
 | File | Description |
 |------|-------------|
+| `app.py` | Streamlit user interface for trying all methods. |
+| `requirements.txt` | Required Python packages. |
 | `test_setup.py` | Checks the Python environment and installed libraries. |
 | `test_images.py` | Loads and displays original and reference images. |
 | `gray_world.py` | Implements Gray-World White Balance (single image). |
@@ -73,6 +86,7 @@ The same parameters are used in all experiments.
 | `plot_results.py` | Creates the mean metric, box plot, and best-method count figures. |
 | `inspect_worst_cases.py` | Finds and visualizes the images where Combined scores much lower than CLAHE. |
 | `analyze_histograms.py` | Creates RGB histograms and analyzes the Gray-World red gain against the SSIM drop. |
+| `docs/` | Project report (PDF and Markdown) and presentation. |
 
 ## Experiments
 
@@ -134,13 +148,13 @@ Share of images where each method scores higher than the unprocessed original im
 - CLAHE and Combined Enhancement are the two best methods. Their mean scores are almost identical (17.65 vs. 17.64 dB PSNR, 0.8195 vs. 0.8181 SSIM). The difference is too small to call either method clearly superior; no statistical significance test was performed for this comparison.
 - Combined Enhancement is the best method on the largest number of images, while CLAHE has the highest means and improves on the original image more often.
 - The SSIM box plot shows many low outliers for Combined Enhancement, which suggests that it fails strongly on a subset of images. This is analyzed in the next section.
-- Gamma Correction scores lower than the unprocessed images on average and improves on the original in fewer than a quarter of the images.
+- Gamma Correction with the tested value γ = 0.6 scores lower than the unprocessed images on average and improves on the original in fewer than a quarter of the images. Other gamma values were not evaluated.
 - Gray-World White Balance alone changes the mean scores only slightly.
 - The unprocessed original images reach the highest PSNR values in some cases (up to about 48 dB), which indicates that some reference images are very close to their originals. None of the tested methods reaches such high PSNR values; this may explain part of the 149 images where the original scores best, but this was not analyzed further.
 
 ## Failure Case Analysis: Combined vs. CLAHE
 
-Combined Enhancement is Gray-World followed by CLAHE. The only difference between Combined and CLAHE is therefore the Gray-World step, so the images where Combined scores much lower than CLAHE show what the Gray-World step does wrong.
+Combined Enhancement is Gray-World followed by CLAHE. The only difference between Combined and CLAHE is therefore the Gray-World step, so the images where Combined scores much lower than CLAHE are used to investigate possible negative effects of the Gray-World step.
 
 ### Worst Cases
 
@@ -169,11 +183,11 @@ In these images, the Gray-World step is followed by strong red speckle artifacts
 | `861_img_.png` | worst | ×29.3 | 21.2% | 6.3% |
 | `563_img_.png` | worst | ×51.2 | 50.9% | 8.0% |
 | `392_img_.png` | worst | ×14.4 | 14.6% | 2.2% |
-| `909_img_.png` | control (Combined beats CLAHE the most) | ×2.2 | 0.0% | 0.0% |
+| `909_img_.png` | comparison example (Combined beats CLAHE the most) | ×2.2 | 0.0% | 0.0% |
 
 ![RGB histograms of the worst case](results/histograms/139_img__hist.png)
 
-In the worst cases, the red channel of the original image is almost empty: most red values are between 0 and 20, and a large share is exactly 0. Gray-World multiplies the red channel by a very large gain to match the other channels. Because only a few distinct red values exist, the result contains only a few widely spaced red levels (the comb-like histogram), and part of the channel saturates at 255. These observations suggest that quantization and saturation of the red channel contribute to the red artifacts. In the control image, the red gain is low and neither effect occurs. The reference images contain red information across the whole intensity range, which an almost empty red channel cannot provide.
+In the worst cases, the red channel of the original image is almost empty: most red values are between 0 and 20, and a large share is exactly 0. Gray-World multiplies the red channel by a very large gain to match the other channels. Because only a few distinct red values exist, the result contains only a few widely spaced red levels (the comb-like histogram), and part of the channel saturates at 255. These observations suggest that quantization and saturation of the red channel contribute to the red artifacts. In the comparison example `909_img_.png`, the red gain is low and neither effect occurs; this image is an illustrative example, not an experimental control. The reference images contain red information across the whole intensity range, which an almost empty red channel cannot provide.
 
 ### Red Gain vs. SSIM Drop (All 890 Images)
 
@@ -182,17 +196,17 @@ In the worst cases, the red channel of the original image is almost empty: most 
 | below ×1.5 | 454 | −0.0068 |
 | ×1.5 – ×3 | 247 | −0.0246 |
 | ×3 – ×10 | 123 | 0.0034 |
-| above ×10 | 66 | **0.1507** |
+| ×10 or higher | 66 | **0.1507** |
 
 Spearman rank correlation between red gain and SSIM drop: ρ = 0.127, p = 1.53 × 10⁻⁴.
 
 ![Red gain vs. SSIM drop](results/histograms/red_gain_vs_ssim_drop.png)
 
-The relationship is weak but statistically significant. The largest SSIM drops occur in the highest red gain group (above ×10, 66 images, 7.4% of the dataset), where Combined loses 0.15 SSIM on average compared with CLAHE. For images with a low red gain (below ×3, 701 images), Combined scores slightly higher than CLAHE on average. The group limits (×1.5, ×3, ×10) were chosen for this analysis and are not exact thresholds. The grouped results suggest that the effect is concentrated at high gains rather than spread evenly over the whole range, which may be one reason for the low correlation coefficient.
+The relationship is weak but statistically significant. The largest SSIM drops occur in the highest red gain group (×10 or higher, 66 images, 7.4% of the dataset), where Combined loses 0.15 SSIM on average compared with CLAHE. For images with a low red gain (below ×3, 701 images), Combined scores slightly higher than CLAHE on average. The group limits (×1.5, ×3, ×10) were chosen for this analysis and are not exact thresholds. The grouped results suggest that the effect is concentrated at high gains rather than spread evenly over the whole range, which may be one reason for the low correlation coefficient.
 
 ### Conclusion of the Analysis
 
-The experiments indicate that the strongest failures of Combined Enhancement occur on images whose red channel is almost empty. In these images, Gray-World applies a very large gain, the red channel is quantized into a few levels and partly saturated, and strong red artifacts appear, which are more visible after CLAHE. On images with a low red gain, Combined scores slightly higher than CLAHE on average. These findings support the proposed mechanism but are based on correlation and visual inspection, not on a controlled causal experiment.
+The experiments indicate that the strongest failures of Combined Enhancement occur on images whose red channel is almost empty. In these images, Gray-World applies a very large gain, the red channel is quantized into a few levels and partly saturated, and strong red artifacts appear, which are more visible after CLAHE. On images with a low red gain, Combined scores slightly higher than CLAHE on average. These findings support the proposed mechanism but are based on correlation and visual inspection, not on a controlled causal experiment. Gamma Correction was evaluated only with γ = 0.6, so its weak results apply to that setting.
 
 ## Evaluation Metrics
 
@@ -215,12 +229,35 @@ Since UIEB reference images are enhanced benchmark targets rather than physical 
 - Limit the Gray-World gain, or apply Gray-World only when the red gain is below a threshold, and evaluate whether this reduces the failure cases. This would also serve as a controlled test of the proposed failure mechanism.
 - Test the significance of the difference between CLAHE and Combined Enhancement with a paired statistical test.
 
+## User Interface
+
+The project includes a Streamlit app (`app.py`) that runs in the browser on your own computer:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+The app opens at `http://localhost:8501`. Features:
+
+- Choose a UIEB image or upload your own underwater image.
+- See Original, Gray-World, CLAHE, Gamma Correction, Combined and the UIEB reference side by side.
+- Change the CLAHE clip limit and the gamma value.
+- See the Gray-World red gain of the image, with a warning when it is above ×10.
+- Compare all methods with the reference using PSNR and SSIM.
+- Download the enhanced images.
+- Browse the results and figures of the 890-image experiment.
+
+With the default parameters (clip limit 2.0, gamma 0.6), the app gives the same scores as the batch experiments. The UIEB images are needed for the dataset mode (see below); uploading your own image works without them.
+
+![User interface](docs/images/ui_overview.png)
+
 ## How to Run
 
 Install the required Python packages:
 
 ```bash
-pip install opencv-python numpy matplotlib scikit-image scipy
+pip install -r requirements.txt
 ```
 
 Download the UIEB dataset and organize the files as follows:
@@ -271,7 +308,8 @@ python analyze_histograms.py    # -> results/histograms/
 - [x] Result figures
 - [x] Failure case analysis
 - [x] RGB histogram analysis
-- [ ] Final report and presentation
+- [x] User interface (Streamlit)
+- [x] Final report and presentation
 
 ## References
 
