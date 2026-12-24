@@ -251,7 +251,11 @@ The app opens at `http://localhost:8501`. Features:
 
 With the default parameters (clip limit 2.0, gamma 0.6), the app gives the same scores as the batch experiments. The UIEB images are needed for the dataset mode (see below); uploading your own image works without them.
 
-![User interface](docs/images/ui_overview.png)
+| Try the methods | Worst case with warning |
+|---|---|
+| ![Try the methods](docs/images/ui_overview.png) | ![Worst case with warning](docs/images/ui_metrics.png) |
+| **Experiment results** | **How the methods work** |
+| ![Experiment results](docs/images/ui_results.png) | ![How the methods work](docs/images/ui_methods.png) |
 
 ## How to Run
 
